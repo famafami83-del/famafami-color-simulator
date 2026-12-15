@@ -1055,7 +1055,15 @@ ${fontCss}
   display:flex;flex-direction:column;gap:3px;text-align:center}
  /* 팔레트는 카드가 아니라 크림 바탕 위에 바로 놓인다. 흰색·크림 계열 칩(952·902·2002…)이
     바탕과 가까워서 테두리가 유일한 구분선이다 — 옅게 두면 칩이 안 보인다. */
- .sw button .c{display:block;aspect-ratio:1;border-radius:8px;border:1px solid rgba(0,0,0,.18)}
+ .sw button .c{display:block;width:100%;flex:none;box-sizing:border-box;aspect-ratio:1;
+  border-radius:8px;border:1px solid rgba(0,0,0,.18)}
+ /* 스탠바이미 1세대(구형 webOS 브라우저)는 aspect-ratio 를 못 읽는다 [대표, 2026-12-15].
+    높이가 0 이 되어 칩이 테두리만 남은 점처럼 나왔다. 그런 브라우저에서만 padding-top:100%
+    (= 칩 너비)로 높이를 세워 정사각형을 만든다. 폰은 aspect-ratio 를 읽으니 그대로다.
+    위아래 테두리 2px 는 padding 에 더해지므로 빼야 꼭 정사각형이 된다. */
+ @supports not (aspect-ratio:1){
+  .sw button .c{height:0;padding-top:calc(100% - 2px)}
+ }
  /* 컬러명 — 낱말 가운데가 아니라 **띄어쓰기에서** 끊는다(keep-all). 「라이트 스킨 베이지」가
     「라이트 스킨 / 베이지」로 접히지, 「라이트 스/킨 베이지」로 잘리지 않는다. */
  .sw button .n{font-size:10px;line-height:1.25;color:var(--fg);letter-spacing:-.3px;
