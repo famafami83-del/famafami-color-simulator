@@ -1058,11 +1058,13 @@ ${fontCss}
  .sw button .c{display:block;width:100%;flex:none;box-sizing:border-box;aspect-ratio:1;
   border-radius:8px;border:1px solid rgba(0,0,0,.18)}
  /* 스탠바이미 1세대(구형 webOS 브라우저)는 aspect-ratio 를 못 읽는다 [대표, 2026-12-15].
-    높이가 0 이 되어 칩이 테두리만 남은 점처럼 나왔다. 그런 브라우저에서만 padding-top:100%
-    (= 칩 너비)로 높이를 세워 정사각형을 만든다. 폰은 aspect-ratio 를 읽으니 그대로다.
-    위아래 테두리 2px 는 padding 에 더해지므로 빼야 꼭 정사각형이 된다. */
+    높이가 0 이 되어 칩이 테두리만 남은 점처럼 나왔다. 그런 브라우저에서만 칩을 66px
+    정사각형으로 못박는다 [대표, 2026-12-15] — 퍼센트 계산에 기대지 않아 제일 튼튼하다.
+    66px 은 칸의 최소 너비(minmax(66px,1fr))라 칸을 넘지 않는다. 남는 폭은 가운데로 모은다.
+    ★ height:66px 을 위 기본 규칙에 넣지 말 것. 폰·TV 는 높이가 박히면 aspect-ratio 를
+      버리고, 칩 너비가 71px 인 TV 에서 71×66 직사각형이 된다. */
  @supports not (aspect-ratio:1){
-  .sw button .c{height:0;padding-top:calc(100% - 2px)}
+  .sw button .c{width:66px;height:66px;align-self:center}
  }
  /* 컬러명 — 낱말 가운데가 아니라 **띄어쓰기에서** 끊는다(keep-all). 「라이트 스킨 베이지」가
     「라이트 스킨 / 베이지」로 접히지, 「라이트 스/킨 베이지」로 잘리지 않는다. */
@@ -1392,7 +1394,7 @@ ${DESIGNS.map((d,i)=>`    <button data-design="${d.key}" aria-pressed="${i===0}"
   </div>
   <div class="scenebox" id="sceneMain">
 ${DESIGNS.map(d=>{const z=imgSize(d.base);return `    <div class="scene" data-design="${d.key}"${d.key===DESIGNS[0].key?'':' hidden'}>
-      <img data-src="${ext(d.base)}" width="${z.w}" height="${z.h}" alt="${d.ko} 미리보기">
+      <img src="${ext(d.base)}" width="${z.w}" height="${z.h}" alt="${d.ko} 미리보기">
 ${PARTS.filter(p=>inDz(p,d.key)).map(p=>`      <div class="layer" data-part="${p.key}" data-mask="${ext(maskOf(p))}" style="background-color:${p.def}"></div>`).join('\n')}
     </div>`;}).join('\n')}
   </div>
@@ -2133,17 +2135,17 @@ function markCards(){
   $$('#designs button').forEach(b =>
     b.setAttribute('aria-pressed', chosen && b.dataset.design === design));
 }
-/* 사진과 마스크는 **페이지 밖 파일**이다. 고른 디자인 것만 그때 받는다 —
+/* 마스크는 **페이지 밖 파일**이다. 고른 디자인 것만 그때 받는다 —
    디자인이 몇 가지로 늘어도 첫 화면이 무거워지지 않는 까닭이 이것이다.
-   주소를 data-src / data-mask 에 적어두었다가 여기서 진짜 자리로 옮겨 심는다. */
+   주소를 data-mask 에 적어두었다가 여기서 진짜 자리로 옮겨 심는다.
+   바탕 사진 3장(base·base_both·base_wing)은 늦게 받지 않는다 [대표, 2026-12-15].
+   처음부터 <img src> 로 박혀 있어서 여기서는 손댈 것이 없다. */
 const sceneReady = new Set();
 function sceneLoad(key){
   if (sceneReady.has(key)) return;
   const s = $('#sceneMain .scene[data-design="' + key + '"]');
   if (!s) return;
   sceneReady.add(key);
-  const im = s.querySelector('img[data-src]');
-  if (im) { im.src = im.dataset.src; im.removeAttribute('data-src'); }
   s.querySelectorAll('.layer[data-mask]').forEach(l => {
     const u = "url('" + l.dataset.mask + "')";
     l.style.webkitMaskImage = u;   // 사파리·크롬
